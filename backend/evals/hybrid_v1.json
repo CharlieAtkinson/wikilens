@@ -1,0 +1,13 @@
+{
+  "version": "hybrid_v1_qdrant_rrf_cohere_rerank",
+  "num_answerable_queries": 3,
+  "num_unanswerable_queries": 2,
+  "hit_rate_at_5": 0.6667,
+  "mrr_at_5": 0.6667,
+  "refusal_accuracy": 0.0,
+  "p95_retrieval_plus_rerank_ms": 1177.23,
+  "lift_vs_baseline": {
+    "hit_rate_delta": 0.0,
+    "mrr_delta": 0.0
+  }
+}
