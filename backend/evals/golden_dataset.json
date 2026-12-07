@@ -1,0 +1,47 @@
+[
+  {
+    "id": "q01",
+    "topic": "Apollo 11",
+    "question": "Which program alarm occurred during the Apollo 11 lunar descent and what caused it?",
+    "ground_truth_answer": "Program alarm 1202 (and later 1201) occurred because the rendezvous radar was left on, overloading the Apollo Guidance Computer with cycle-stealing interrupts.",
+    "expected_article": "Apollo 11",
+    "expected_section_keyword": "Descent",
+    "is_answerable": true
+  },
+  {
+    "id": "q02",
+    "topic": "Apollo 11",
+    "question": "How long did Neil Armstrong and Buzz Aldrin spend outside the lunar module during their EVA?",
+    "ground_truth_answer": "They spent about two and a quarter hours (2 hours, 31 minutes) outside the spacecraft on the lunar surface.",
+    "expected_article": "Apollo 11",
+    "expected_section_keyword": "Lunar surface",
+    "is_answerable": true
+  },
+  {
+    "id": "q03",
+    "topic": "Apollo 11",
+    "question": "What was the exact serial number of the Hasselblad camera battery used on Apollo 11?",
+    "ground_truth_answer": "Not mentioned in the article.",
+    "expected_article": "Apollo 11",
+    "expected_section_keyword": "",
+    "is_answerable": false
+  },
+  {
+    "id": "q04",
+    "topic": "CRISPR gene editing",
+    "question": "What role does the PAM sequence play in Cas9 DNA cleavage?",
+    "ground_truth_answer": "The protospacer adjacent motif (PAM) is a short DNA sequence immediately following the target DNA sequence that Cas9 requires to bind and cleave target DNA.",
+    "expected_article": "CRISPR gene editing",
+    "expected_section_keyword": "Mechanism",
+    "is_answerable": true
+  },
+  {
+    "id": "q05",
+    "topic": "CRISPR gene editing",
+    "question": "Which CRISPR clinical trial was approved in Brazil in 2029?",
+    "ground_truth_answer": "Not mentioned in the article.",
+    "expected_article": "CRISPR gene editing",
+    "expected_section_keyword": "",
+    "is_answerable": false
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "version": "baseline_v0_naive_overlap",
+  "num_answerable_queries": 3,
+  "hit_rate_at_5": 0.6667,
+  "mrr_at_5": 0.6667,
+  "p95_latency_ms": 13.95
+}
