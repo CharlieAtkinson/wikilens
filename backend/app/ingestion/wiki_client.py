@@ -164,9 +164,53 @@ class MediaWikiClient:
         error_info = data.get("error")
         return isinstance(error_info, dict) and error_info.get("code") == "missingtitle"
 
+    def _extract_infobox_facts(self, root: Tag) -> SectionBlock | None:
+        """Extracts key-value metadata rows from Wikipedia infobox tables before cleanup."""
+        infobox = root.select_one("table.infobox, div.infobox")
+        if infobox is None:
+            return None
+
+        for ref in infobox.select("sup.reference, style, script"):
+            ref.decompose()
+
+        facts: list[str] = []
+        seen_keys: set[str] = set()
+
+        for tr in infobox.find_all("tr"):
+            header = tr.find("th")
+            data_cell = tr.find("td")
+            if header is None or data_cell is None:
+                continue
+
+            key = self._clean_text(header.get_text(" ", strip=True)).rstrip(":")
+            val = self._clean_text(data_cell.get_text(" ", strip=True))
+            if not key or not val or len(key) > 60 or len(val) > 300:
+                continue
+
+            norm_key = key.lower()
+            if norm_key not in seen_keys:
+                seen_keys.add(norm_key)
+                facts.append(f"- **{key}:** {val}")
+
+        if not facts:
+            return None
+
+        article_title = self._clean_text(
+            (infobox.find("caption") or infobox.find("th")).get_text(" ", strip=True)  # type: ignore[union-attr]
+        ) if (infobox.find("caption") or infobox.find("th")) else "Article"
+
+        return SectionBlock(
+            heading_path=[article_title, "Key Facts (Infobox)"],
+            content="\n".join(facts[:30]),
+        )
+
     def parse_html_sections(self, article_title: str, html: str) -> list[SectionBlock]:
         soup = BeautifulSoup(html, "html.parser")
         root = soup.find("div", class_="mw-parser-output") or soup
+
+        infobox_section = self._extract_infobox_facts(root) if isinstance(root, Tag) else None
+        if infobox_section is not None:
+            infobox_section.heading_path = [article_title, "Key Facts (Infobox)"]
 
         # Strip non-content boilerplate elements
         for selector in [
@@ -247,6 +291,10 @@ class MediaWikiClient:
                     current_lines.append(table_md)
 
         flush_section()
+
+        if infobox_section is not None:
+            sections.insert(1 if sections else 0, infobox_section)
+
         return sections
 
     def _table_to_markdown(self, table: Tag) -> str:
