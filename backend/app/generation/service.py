@@ -11,6 +11,7 @@ from cohere.types import (
 
 from app.core.config import get_settings
 from app.generation.prompts import SYSTEM_PROMPT, build_context_prompt
+from app.generation.query_context import build_retrieval_query
 from app.generation.verifier import CitationVerifier
 from app.models.chat import ChatResponse
 from app.retrieval.reranker import TwoStageRetriever
@@ -38,8 +39,9 @@ class RAGService:
         topic_filter: str | None = None,
     ) -> ChatResponse:
         t_start = time.perf_counter()
+        retrieval_query = build_retrieval_query(question, topic_filter)
         diagnostics = await self.retriever.retrieve_and_rerank(
-            query=question,
+            query=retrieval_query,
             topic_filter=topic_filter,
         )
 
@@ -93,8 +95,9 @@ class RAGService:
     ) -> AsyncGenerator[str, None]:
         """Streams Server-Sent Events (SSE) for the Next.js frontend."""
         t_start = time.perf_counter()
+        retrieval_query = build_retrieval_query(question, topic_filter)
         diagnostics = await self.retriever.retrieve_and_rerank(
-            query=question,
+            query=retrieval_query,
             topic_filter=topic_filter,
         )
 
@@ -115,19 +118,19 @@ class RAGService:
         full_chunks: list[str] = []
 
         async for event in self.cohere.chat_stream(
-                model=self.settings.cohere_chat_model,
-                messages=[
-                    SystemChatMessageV2(content=SYSTEM_PROMPT),
-                    UserChatMessageV2(content=user_prompt),
-                ],
-                temperature=0.1,
+            model=self.settings.cohere_chat_model,
+            messages=[
+                SystemChatMessageV2(content=SYSTEM_PROMPT),
+                UserChatMessageV2(content=user_prompt),
+            ],
+            temperature=0.1,
         ):
             if (
-                    event.type == "content-delta"
-                    and event.delta
-                    and event.delta.message
-                    and event.delta.message.content
-                    and event.delta.message.content.text
+                event.type == "content-delta"
+                and event.delta
+                and event.delta.message
+                and event.delta.message.content
+                and event.delta.message.content.text
             ):
                 token = event.delta.message.content.text
                 full_chunks.append(token)
