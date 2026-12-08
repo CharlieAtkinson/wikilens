@@ -10,12 +10,12 @@
 
 A parent-child Wikipedia Retrieval-Augmented Generation (RAG) engine and verifiable Q&A workspace built with FastAPI, Qdrant, Cohere Rerank 3.5, and Next.js.
 
-**Live Web App:** https://wikilens.vercel.app *(replace with your Vercel deployment URL)*  
+**Live Web App:** https://wikilens-rosy.vercel.app/  
 **Live API Documentation:** https://wikilens-api.onrender.com/docs
 
 Instead of returning opaque answers from flat text chunks, WikiLens parses live Wikipedia articles into hierarchical parent-child sections, fuses dense semantic vectors with BM25 lexical search via Reciprocal Rank Fusion (RRF), rescores candidates with a cross-encoder abstention gate, and audits every inline citation (`[C1]`, `[C2]`, …) deterministically against its source passage.
 
-![WikiLens split-screen interface showing grounded response, clickable citations, and live reranker diagnostics](screenshots/wikilens_demo.png)
+![WikiLens split-screen interface showing grounded response, clickable citations, and live reranker diagnostics](screenshots/01_hero_grounded_qa.png)
 
 ## Why I Built This
 Most introductory RAG prototypes split documents into uniform 500-token blocks, run a single cosine similarity search, and pass the top chunks straight to a language model. In real usage, that approach fails in predictable ways:
@@ -70,6 +70,14 @@ I wanted to build an end-to-end system that tackles all of these failure modes d
 │  - Live RRF, Rerank 3.5 & Latency Telemetry Drawer       │
 └──────────────────────────────────────────────────────────┘
 ```
+
+## Interface & Verification Showcase
+
+| Capability | Live UI Capture | What Is Happening |
+| :--- | :---: | :--- |
+| **Grounded Citations & Source Highlighting** | ![Grounded answer with highlighted passage](screenshots/01_hero_grounded_qa.png) | Clicking `[C1]` highlights the exact parent section retrieved via Hybrid RRF and rescored by Cohere Rerank 3.5 (`0.8796`). |
+| **Pronoun Expansion & Infobox Parsing** | ![Manchester United infobox and pronoun resolution](screenshots/02_infobox_pronoun.png) | Short pronoun queries expand with the active article title and pull structured facts from `Key Facts (Infobox)`. |
+| **Confidence-Gated Abstention** | ![Abstention gate blocking out-of-domain query](screenshots/03_abstention_gate.png) | Out-of-domain questions score below the reranker threshold (`0.1125`) and trigger a safe abstention without calling the LLM. |
 
 ## Development Progression
 Here is how the system evolved from a basic retrieval prototype into a verified full-stack RAG engine:
