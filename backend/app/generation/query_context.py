@@ -22,5 +22,5 @@ def build_retrieval_query(raw_query: str, active_topic: str | None) -> str:
     has_pronoun = bool(_PRONOUN_PATTERN.search(cleaned_query))
 
     if is_short or has_pronoun:
-        return f"{cleaned_query} (Context: {topic})"
+        return f"Regarding {topic}: {cleaned_query}"
     return cleaned_query
