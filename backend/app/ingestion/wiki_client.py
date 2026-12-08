@@ -195,9 +195,12 @@ class MediaWikiClient:
         if not facts:
             return None
 
-        article_title = self._clean_text(
-            (infobox.find("caption") or infobox.find("th")).get_text(" ", strip=True)  # type: ignore[union-attr]
-        ) if (infobox.find("caption") or infobox.find("th")) else "Article"
+        header_tag = infobox.find("caption") or infobox.find("th")
+        article_title = (
+            self._clean_text(header_tag.get_text(" ", strip=True))
+            if header_tag is not None
+            else "Article"
+        )
 
         return SectionBlock(
             heading_path=[article_title, "Key Facts (Infobox)"],
@@ -285,7 +288,7 @@ class MediaWikiClient:
                 cleaned = self._clean_text(child.get_text(" ", strip=True))
                 if cleaned:
                     current_lines.append(cleaned)
-            elif child.name == "table" and "wikitable" in (child.get("class") or []):
+            elif child.name == "table":
                 table_md = self._table_to_markdown(child)
                 if table_md:
                     current_lines.append(table_md)
@@ -314,7 +317,7 @@ class MediaWikiClient:
         normalized = [r + [""] * (col_count - len(r)) for r in rows]
         header = "| " + " | ".join(normalized[0]) + " |"
         separator = "| " + " | ".join(["---"] * col_count) + " |"
-        body = ["| " + " | ".join(r) + " |" for r in normalized[1:25]]
+        body = ["| " + " | ".join(r) + " |" for r in normalized[1:45]]
         return "\n".join([header, separator, *body])
 
     @staticmethod
