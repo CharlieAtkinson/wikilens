@@ -1,9 +1,8 @@
-[![CI](https://github.com/CharlieAtkinson/wikilens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CharlieAtkinson/wikilens/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
-![Qdrant](https://img.shields.io/badge/Qdrant-Hybrid%20RRF-DC244C?style=flat)
-![Cohere](https://img.shields.io/badge/Cohere-Rerank%203.5-39594D?style=flat)
-![Next.js](https://img.shields.io/badge/Next.js-App%20Router-000000?logo=nextdotjs&logoColor=white)
+![Qdrant](https://img.shields.io/badge/Qdrant-Hybrid_RRF-DC244C)
+![Cohere](https://img.shields.io/badge/Cohere-Rerank_3.5-39594D)
+![Next.js](https://img.shields.io/badge/Next.js-App_Router-18181B?logo=nextdotjs&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 # WikiLens
