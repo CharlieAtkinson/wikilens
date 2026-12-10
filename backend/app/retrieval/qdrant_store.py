@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 
 import cohere
@@ -7,6 +8,15 @@ from qdrant_client import AsyncQdrantClient, models
 from app.core.config import get_settings
 from app.models.chat import RetrievedParent
 from app.models.ingestion import ChildChunk, ParentChunk
+
+_SPARSE_ENCODER: SparseTextEmbedding | None = None
+
+
+def _get_sparse_encoder() -> SparseTextEmbedding:
+    global _SPARSE_ENCODER
+    if _SPARSE_ENCODER is None:
+        _SPARSE_ENCODER = SparseTextEmbedding(model_name="Qdrant/bm25")
+    return _SPARSE_ENCODER
 
 
 class HybridVectorStore:
@@ -29,7 +39,32 @@ class HybridVectorStore:
             self.qdrant = AsyncQdrantClient(path=self.settings.qdrant_url)
 
         self.cohere = cohere_client or cohere.AsyncClientV2(api_key=self.settings.cohere_api_key)
-        self.sparse_encoder = SparseTextEmbedding(model_name="Qdrant/bm25")
+        self.sparse_encoder = _get_sparse_encoder()
+
+    async def has_revision(self, article_title: str, revision_id: int) -> bool:
+        """Check whether Qdrant already holds chunks for this exact article revision."""
+        if not await self.qdrant.collection_exists(self.collection):
+            return False
+
+        points, _ = await self.qdrant.scroll(
+            collection_name=self.collection,
+            scroll_filter=models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="article_title",
+                        match=models.MatchValue(value=article_title),
+                    ),
+                    models.FieldCondition(
+                        key="revision_id",
+                        match=models.MatchValue(value=revision_id),
+                    ),
+                ]
+            ),
+            limit=1,
+            with_payload=False,
+            with_vectors=False,
+        )
+        return len(points) > 0
 
     async def ensure_collection(self, vector_size: int = 1536) -> None:
         exists = await self.qdrant.collection_exists(self.collection)
@@ -69,7 +104,7 @@ class HybridVectorStore:
         dense_vectors: list[list[float]] = []
         batch_size = 96
         for i in range(0, len(texts), batch_size):
-            batch = texts[i: i + batch_size]
+            batch = texts[i : i + batch_size]
             resp = await self.cohere.embed(
                 texts=batch,
                 model=self.settings.cohere_embed_model,
@@ -81,8 +116,10 @@ class HybridVectorStore:
 
         await self.ensure_collection(vector_size=len(dense_vectors[0]))
 
-        # Generate local BM25 sparse embeddings
-        sparse_embeddings = list(self.sparse_encoder.embed(texts))
+        # Run local BM25 sparse encoding off the async event loop
+        sparse_embeddings = await asyncio.to_thread(
+            lambda: list(self.sparse_encoder.embed(texts))
+        )
 
         points: list[models.PointStruct] = []
         for child, dense_vec, sparse_vec in zip(children, dense_vectors, sparse_embeddings):
@@ -127,7 +164,9 @@ class HybridVectorStore:
         )
         assert embed_resp.embeddings.float_ is not None
         query_dense = embed_resp.embeddings.float_[0]
-        query_sparse_raw = next(iter(self.sparse_encoder.query_embed(query)))
+        query_sparse_raw = await asyncio.to_thread(
+            lambda: next(iter(self.sparse_encoder.query_embed(query)))
+        )
         query_sparse = models.SparseVector(
             indices=query_sparse_raw.indices.tolist(),
             values=query_sparse_raw.values.tolist(),
