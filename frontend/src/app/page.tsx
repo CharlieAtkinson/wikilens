@@ -141,12 +141,16 @@ export default function WikiLensPage() {
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
 
-        const events = buffer.split("\n\n");
+        const events = buffer.split(/\r?\n\r?\n/);
         buffer = events.pop() || "";
 
         for (const rawEvent of events) {
-          if (!rawEvent.startsWith("data: ")) continue;
-          const evt = JSON.parse(rawEvent.slice(6));
+          const line = rawEvent.trim();
+          if (!line.startsWith("data:")) continue;
+          const jsonStr = line.replace(/^data:\s*/, "");
+          if (!jsonStr) continue;
+
+          const evt = JSON.parse(jsonStr);
           window.clearTimeout(coldStartTimer);
 
           if (evt.stage === "error") {
@@ -214,12 +218,16 @@ export default function WikiLensPage() {
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
 
-        const lines = buffer.split("\n\n");
+        const lines = buffer.split(/\r?\n\r?\n/);
         buffer = lines.pop() || "";
 
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          const payload = JSON.parse(line.slice(6));
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line.startsWith("data:")) continue;
+          const jsonStr = line.replace(/^data:\s*/, "");
+          if (!jsonStr) continue;
+
+          const payload = JSON.parse(jsonStr);
           if (payload.type === "token") {
             setAnswer((prev) => prev + payload.content);
           } else if (payload.type === "metadata") {
