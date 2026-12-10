@@ -38,4 +38,5 @@ npm-debug.log*
 .idea/
 .vscode/
 .DS_Store
-Thumbs.db*.tsbuildinfo
+Thumbs.db
+*.tsbuildinfo
