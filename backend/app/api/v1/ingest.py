@@ -219,7 +219,7 @@ async def ingest_topic_stream(payload: IngestRequest) -> StreamingResponse:
                 f"Indexed '{primary.title}' ({len(children)} chunks)",
                 result=response,
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             yield format_sse("error", 0, f"Ingestion failed: {exc}", status_code=500)
 
     return StreamingResponse(
